@@ -1,0 +1,39 @@
+# Build artifacts
+/dcds-server
+/dcds-server.exe
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Local runtime data (SQLite)
+/data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Logs / local env / secrets
+*.log
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Vendor (use go modules)
+vendor/
