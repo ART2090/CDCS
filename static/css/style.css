@@ -81,11 +81,11 @@ h1, h2, h3, h4 { margin: 0; }
   font-size: 18px; font-weight: 700; letter-spacing: 1.5px;
   display: flex; align-items: center; gap: 10px;
 }
-/* 品牌标识 · 徽章底 + 盾牌五角星白图标 */
+/* 品牌标识 · 徽章底 + 盾牌白色十字图标 */
 .topbar .brand::before {
   content: ""; width: 24px; height: 24px; border-radius: 8px; flex-shrink: 0;
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M12 2 20 5.5V11c0 5.5-3.5 9.3-8 11-4.5-1.7-8-5.5-8-11V5.5L12 2Z' stroke='%23FFFFFF' stroke-width='1.7' stroke-linejoin='round'/%3E%3Cpolygon points='12,6.9 13.47,10.06 16.37,10.08 13.69,12.05 14.7,15 12,13.28 9.3,15 10.31,12.05 7.63,10.08 10.53,10.06' fill='%23FFFFFF'/%3E%3C/svg%3E")
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M12 2 20 5.5V11c0 5.5-3.5 9.3-8 11-4.5-1.7-8-5.5-8-11V5.5L12 2Z' stroke='%23FFFFFF' stroke-width='1.7' stroke-linejoin='round'/%3E%3Cpath d='M10.9 5h2.2v3.8H17v2.2h-3.9V16.5h-2.2v-5.5H7V8.8h3.9V5Z' fill='%23FFFFFF'/%3E%3C/svg%3E")
       center / 15px 15px no-repeat,
     linear-gradient(135deg, #2e77d0, #3b82f6);
   box-shadow: 0 2px 8px rgba(59, 130, 246, .55), inset 0 0 0 2px rgba(255, 255, 255, .28);
