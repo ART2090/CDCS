@@ -91,7 +91,13 @@ flowchart LR
 
 ## 截图
 
-截图位于 `docs/screenshots/`（欢迎补充）。当前仓库提供界面占位说明，实际界面以部署后页面为准。
+**登录 / 注册**
+
+![登录页面](docs/screenshots/login.png)
+
+**文件工作台（待办列表）**
+
+![文件工作台](docs/screenshots/main-todos.png)
 
 ## 数据与备份
 

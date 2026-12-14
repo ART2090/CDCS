@@ -91,7 +91,13 @@ flowchart LR
 
 ## Screenshots
 
-Screenshots are located in `docs/screenshots/` (contributions welcome). See `docs/screenshots/README.md` for how to capture them.
+**Login / Register**
+
+![Login page](docs/screenshots/login.png)
+
+**Document workspace (to-do list)**
+
+![Document workspace](docs/screenshots/main-todos.png)
 
 ## Data & Backup
 
