@@ -4,7 +4,7 @@ English | [中文](README_CN.md)
 
 A lightweight web system for registering, circulating, and tracking physical classified documents. Backend: Go + SQLite (single file). Frontend: vanilla HTML/CSS/JS. No external runtime dependency.
 
-> Designed for small teams / intranet environments to record circulation and audit trails of paper documents. It provides workflow records and access controls, but it does **not** replace your organization's security policies or physical document controls.
+> Designed for small teams / intranet environments to record circulation and audit trails of paper documents. It provides workflow records and access controls to improve work efficiency and address the frustration of poor handwriting in paper ledgers making records difficult to find, but it does **not** replace your organization's security policies or physical document controls.
 
 ## Features
 
