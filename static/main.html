@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文件流转 - 密级文件流转系统</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<div class="topbar" id="topbar"></div>
+
+<div class="wrap">
+  <div class="tabs">
+    <div class="tab" data-tab="reg">文件登记</div>
+    <div class="tab active" data-tab="todos">待办清单</div>
+    <div class="tab" data-tab="mine">我的文件</div>
+    <div class="tab" data-tab="history">经手历史</div>
+  </div>
+
+  <!-- ============ 文件登记 ============ -->
+  <div class="panel" id="panel-reg">
+    <div class="card" style="max-width:860px">
+      <div class="section-title">登记新文件</div>
+      <div class="form-grid">
+        <div class="form-item" style="--i:0">
+          <label>收发文日期</label>
+          <input type="date" id="regReceiveDate">
+        </div>
+        <div class="form-item" style="--i:1">
+          <label>来文单位</label>
+          <select id="regUnitSel"></select>
+        </div>
+        <div class="form-item" style="--i:2">
+          <label>发文年份</label>
+          <input type="number" id="regYear">
+        </div>
+        <div class="form-item" style="--i:3">
+          <label>发文序号</label>
+          <input type="text" id="regSeq" placeholder="如：12">
+        </div>
+        <div class="form-item" style="--i:4">
+          <label>份数</label>
+          <input type="number" id="regCopies" min="1" value="1">
+        </div>
+        <div class="form-item" style="--i:5">
+          <label>密级</label>
+          <select id="regClass"></select>
+        </div>
+        <div class="form-item" style="--i:6">
+          <label>密级年份</label>
+          <select id="regClassYears"></select>
+        </div>
+        <div class="form-item full" style="--i:7">
+          <label>文件标题</label>
+          <input type="text" id="regTitle" placeholder="请输入文件标题">
+        </div>
+        <div class="form-item full" id="regManualUnitWrap" style="display:none;--i:8">
+          <label>手动输入来文单位（保存后自动加入单位列表）</label>
+          <input type="text" id="regManualUnit">
+        </div>
+        <div class="form-item full" style="--i:9">
+          <label>备注</label>
+          <textarea id="regNotes" placeholder="可选"></textarea>
+        </div>
+        <div class="form-item full" style="--i:10">
+          <div class="hint">份数大于1时，系统将按份数自动创建多份独立记录，可分别转交不同人员。</div>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn" onclick="submitRegister()">登记入库</button>
+        <button class="btn btn-outline" onclick="resetRegister()">清空</button>
+      </div>
+      <div class="help-text" id="regResult" style="display:none"></div>
+    </div>
+  </div>
+
+  <div class="panel active" id="panel-todos">
+    <div class="split">
+      <div class="left">
+        <div class="searchbar">
+          <input type="text" id="todoSearch" placeholder="搜索：标题 / 文件编号 / 来文单位">
+        </div>
+        <div class="list" id="todoList"></div>
+        <div class="batchbar" id="todoBatch">
+          <button class="btn btn-sm" onclick="toggleSelectAll(todoSel, this)">全选</button>
+          <button class="btn btn-success btn-sm" onclick="batchReceive()">批量接收</button>
+          <button class="btn btn-warn btn-sm" onclick="batchReject()">批量拒收并转交</button>
+          <span class="count" id="todoCount"></span>
+        </div>
+      </div>
+      <div class="right card" id="todoDetail">
+        <div class="empty">请选择左侧文件查看详细信息</div>
+      </div>
+      <div class="aside card" id="todoAside">
+        <div class="empty">请选择左侧文件查看流转时间线</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-mine">
+    <div class="split">
+      <div class="left">
+        <div class="remind-banner" id="mineRemind" style="display:none"></div>
+        <div class="searchbar">
+          <input type="text" id="mineSearch" placeholder="搜索：标题 / 文件编号 / 来文单位">
+        </div>
+        <div class="list" id="mineList"></div>
+        <div class="batchbar" id="mineBatch">
+          <button class="btn btn-sm" onclick="toggleSelectAll(mineSel, this)">全选</button>
+          <button class="btn btn-primary btn-sm" style="background:var(--primary-light)" onclick="batchTransfer()">批量转移</button>
+          <span class="count" id="mineCount"></span>
+        </div>
+      </div>
+      <div class="right card" id="mineDetail">
+        <div class="empty">请选择左侧文件查看详细信息</div>
+      </div>
+      <div class="aside card" id="mineAside">
+        <div class="empty">请选择左侧文件查看流转时间线</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 经手历史 ============ -->
+  <div class="panel" id="panel-history">
+    <div class="split">
+      <div class="left">
+        <div class="searchbar">
+          <input type="text" id="historySearch" placeholder="搜索：标题 / 文件编号 / 来文单位">
+        </div>
+        <div class="list" id="historyList"></div>
+      </div>
+      <div class="right card" id="historyDetail">
+        <div class="empty">请选择左侧文件查看详细信息</div>
+      </div>
+      <div class="aside card" id="historyAside">
+        <div class="empty">请选择左侧文件查看经手记录与流转时间线</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/static/js/common.js"></script>
+<script src="/static/js/main.js"></script>
+</body>
+</html>

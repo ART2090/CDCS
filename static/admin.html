@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>管理后台 - 密级文件流转系统</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<div class="topbar" id="topbar"></div>
+
+<div class="wrap">
+  <div class="tabs">
+    <div class="tab active" data-tab="reg">文件登记</div>
+    <div class="tab" data-tab="todos">待办清单</div>
+    <div class="tab" data-tab="mine">我的文件</div>
+    <div class="tab" data-tab="history">经手历史</div>
+    <div class="tab" data-tab="flow">流转总览</div>
+    <div class="tab" data-tab="others">他人文件</div>
+    <div class="tab" data-tab="whitelist">IP白名单</div>
+    <div class="tab" data-tab="segments">IP段管理</div>
+    <div class="tab" data-tab="users">用户管理</div>
+    <div class="tab" data-tab="units">来文单位</div>
+    <div class="tab" data-tab="archives">归档记录</div>
+    <div class="tab" data-tab="audit">审计记录</div>
+  </div>
+
+  <!-- ============ 文件登记 ============ -->
+  <div class="panel active" id="panel-reg">
+    <div class="card" style="max-width:860px">
+      <div class="section-title">登记新文件</div>
+      <div class="form-grid">
+        <div class="form-item" style="--i:0">
+          <label>收发文日期</label>
+          <input type="date" id="regReceiveDate">
+        </div>
+        <div class="form-item" style="--i:1">
+          <label>来文单位</label>
+          <select id="regUnitSel"></select>
+        </div>
+        <div class="form-item" style="--i:2">
+          <label>发文年份</label>
+          <input type="number" id="regYear">
+        </div>
+        <div class="form-item" style="--i:3">
+          <label>发文序号</label>
+          <input type="text" id="regSeq" placeholder="如：12">
+        </div>
+        <div class="form-item" style="--i:4">
+          <label>份数</label>
+          <input type="number" id="regCopies" min="1" value="1">
+        </div>
+        <div class="form-item" style="--i:5">
+          <label>密级</label>
+          <select id="regClass"></select>
+        </div>
+        <div class="form-item" style="--i:6">
+          <label>密级年份</label>
+          <select id="regClassYears"></select>
+        </div>
+        <div class="form-item full" style="--i:7">
+          <label>文件标题</label>
+          <input type="text" id="regTitle" placeholder="请输入文件标题">
+        </div>
+        <div class="form-item full" id="regManualUnitWrap" style="display:none;--i:8">
+          <label>手动输入来文单位（保存后自动加入单位列表）</label>
+          <input type="text" id="regManualUnit">
+        </div>
+        <div class="form-item full" style="--i:9">
+          <label>备注</label>
+          <textarea id="regNotes" placeholder="可选"></textarea>
+        </div>
+        <div class="form-item full" style="--i:10">
+          <div class="hint">份数大于1时，系统将按份数自动创建多份独立记录，可分别转交不同人员。</div>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn" onclick="submitRegister()">登记入库</button>
+        <button class="btn btn-outline" onclick="resetRegister()">清空</button>
+      </div>
+      <div class="help-text" id="regResult" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- ============ 待办清单（其他用户转来的文件） ============ -->
+  <div class="panel" id="panel-todos">
+    <div class="split">
+      <div class="left">
+        <div class="searchbar">
+          <input type="text" id="adminTodoSearch" placeholder="搜索：标题 / 文件编号 / 来文单位">
+        </div>
+        <div class="list" id="adminTodoList"></div>
+        <div class="batchbar" id="adminTodoBatch">
+          <button class="btn btn-sm" onclick="toggleSelectAll(adminTodoSel, this)">全选</button>
+          <button class="btn btn-success btn-sm" onclick="adminBatchReceive()">批量接收</button>
+          <button class="btn btn-warn btn-sm" onclick="adminBatchReject()">批量拒收并转交</button>
+          <span class="count" id="adminTodoCount"></span>
+        </div>
+      </div>
+      <div class="right card" id="adminTodoDetail">
+        <div class="empty">请选择左侧文件查看详细信息</div>
+      </div>
+      <div class="aside card" id="adminTodoAside">
+        <div class="empty">请选择左侧文件查看流转时间线</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 我的文件（管理员登记或接收后持有的文件） ============ -->
+  <div class="panel" id="panel-mine">
+    <div class="split">
+      <div class="left">
+        <div class="remind-banner" id="adminMineRemind" style="display:none"></div>
+        <div class="searchbar">
+          <input type="text" id="adminMineSearch" placeholder="搜索：标题 / 文件编号 / 来文单位">
+        </div>
+        <div class="list" id="adminMineList"></div>
+        <div class="batchbar" id="adminMineBatch">
+          <button class="btn btn-sm" onclick="toggleSelectAll(adminMineSel, this)">全选</button>
+          <button class="btn btn-sm" style="background:var(--primary-light)" onclick="adminBatchTransfer()">批量转移</button>
+          <span class="count" id="adminMineCount"></span>
+        </div>
+      </div>
+      <div class="right card" id="adminMineDetail">
+        <div class="empty">请选择左侧文件查看详细信息</div>
+      </div>
+      <div class="aside card" id="adminMineAside">
+        <div class="empty">请选择左侧文件查看流转时间线</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 经手历史（我经手过的全部文件） ============ -->
+  <div class="panel" id="panel-history">
+    <div class="split">
+      <div class="left">
+        <div class="searchbar">
+          <input type="text" id="adminHistorySearch" placeholder="搜索：标题 / 文件编号 / 来文单位">
+        </div>
+        <div class="list" id="adminHistoryList"></div>
+      </div>
+      <div class="right card" id="adminHistoryDetail">
+        <div class="empty">请选择左侧文件查看详细信息</div>
+      </div>
+      <div class="aside card" id="adminHistoryAside">
+        <div class="empty">请选择左侧文件查看经手记录与流转时间线</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 流转总览 ============ -->
+  <div class="panel" id="panel-flow">
+    <div class="split">
+      <div class="left">
+        <div class="remind-banner" id="flowRemind" style="display:none"></div>
+        <div class="searchbar">
+          <input type="text" id="flowSearch" placeholder="搜索：标题 / 文件编号 / 来文单位 / 持有人">
+        </div>
+        <div class="list" id="flowList"></div>
+        <div class="batchbar">
+          <button class="btn btn-sm" onclick="toggleSelectAll(flowSel, this, flowRowSelectable)">全选</button>
+          <button class="btn btn-sm" style="background:var(--primary-light)" onclick="flowBatchTransfer()">批量转移</button>
+          <button class="btn btn-warn btn-sm" onclick="flowBatchArchive()">批量归档</button>
+          <span class="count" id="flowCount"></span>
+        </div>
+      </div>
+      <div class="right card" id="flowDetail">
+        <div class="empty">请选择左侧文件查看详细信息</div>
+      </div>
+      <div class="aside card" id="flowAside">
+        <div class="empty">请选择左侧文件查看流转时间线</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 他人文件（查看其他用户持有的文件） ============ -->
+  <div class="panel" id="panel-others">
+    <div class="split">
+      <div class="left">
+        <div class="user-pick">
+          <select id="othersUserSel"><option value="">选择用户……</option></select>
+        </div>
+        <div class="searchbar">
+          <input type="text" id="othersSearch" placeholder="搜索：标题 / 文件编号 / 来文单位">
+        </div>
+        <div class="list" id="othersList"></div>
+      </div>
+      <div class="right card" id="othersDetail">
+        <div class="empty">请选择左侧文件查看详细信息</div>
+      </div>
+      <div class="aside card" id="othersAside">
+        <div class="empty">请选择左侧文件查看流转时间线</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ IP白名单 ============ -->
+  <div class="panel" id="panel-whitelist">
+    <div class="card">
+      <div class="section-title">IP白名单严格模式</div>
+      <div class="row">
+        <label class="switch">
+          <input type="checkbox" id="wlModeSwitch">
+          <span class="track"></span>
+        </label>
+        <span id="wlModeText">加载中...</span>
+      </div>
+      <div class="hint" style="margin-top:10px">
+        开启后：除管理员外，只有白名单内的IP可以访问系统；用户登录时，其IP必须绑定到该用户账号。
+        新用户注册使用未绑定的白名单IP时，系统会自动完成绑定。管理员IP不受限制（防止锁定后台）。
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title">添加白名单条目</div>
+      <div class="form-grid">
+        <div class="form-item">
+          <label>IP地址</label>
+          <input type="text" id="wlIP" placeholder="如 192.168.1.100">
+        </div>
+        <div class="form-item">
+          <label>绑定用户（可留空，注册时自动绑定）</label>
+          <select id="wlUser"><option value="">（不绑定）</option></select>
+        </div>
+        <div class="form-item full">
+          <label>备注</label>
+          <input type="text" id="wlRemark" placeholder="如：办公室/姓名">
+        </div>
+      </div>
+      <div class="form-actions"><button class="btn" onclick="addWhitelist()">添加</button></div>
+    </div>
+    <div class="card">
+      <div class="section-title">白名单列表</div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>ID</th><th>IP地址</th><th>绑定用户</th><th>备注</th><th>添加时间</th><th>操作</th></tr></thead>
+          <tbody id="wlTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ IP段管理 ============ -->
+  <div class="panel" id="panel-segments">
+    <div class="card">
+      <div class="section-title">添加访问网段
+        <button class="btn btn-sm btn-outline" style="margin-left:10px;vertical-align:middle" onclick="showSegmentTutorial()">添加IP段教程</button>
+      </div>
+      <div class="form-grid">
+        <div class="form-item">
+          <label>网段（CIDR）</label>
+          <input type="text" id="segCIDR" placeholder="如 192.168.1.0/24，单个IP写 192.168.1.5">
+        </div>
+        <div class="form-item">
+          <label>备注</label>
+          <input type="text" id="segNote" placeholder="如：办公区">
+        </div>
+      </div>
+      <div class="form-actions"><button class="btn" onclick="addSegment()">添加</button></div>
+      <div class="hint" style="margin-top:8px">
+        这些网段内的 IP 可以访问<b>登录/注册页面</b>（本系统的入口）。修改立即生效，无需重启。
+        <b>127.0.0.1（本机）始终放行</b>，即使删除所有网段也不会把服务器本机锁在外面。
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title">网段列表</div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>ID</th><th>网段</th><th>备注</th><th>添加时间</th><th>操作</th></tr></thead>
+          <tbody id="segTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 用户管理 ============ -->
+  <div class="panel" id="panel-users">
+    <div class="card">
+      <div class="section-title">用户列表</div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>ID</th><th>IP账号</th><th>真实姓名</th><th>角色</th><th>注册时间</th><th>操作</th></tr></thead>
+          <tbody id="userTable"></tbody>
+        </table>
+      </div>
+      <div class="help-text">首个注册用户自动成为管理员。管理员可把权限转交给其他用户（转交后自己降为普通用户）。</div>
+    </div>
+  </div>
+
+  <!-- ============ 来文单位 ============ -->
+  <div class="panel" id="panel-units">
+    <div class="card">
+      <div class="section-title">来文单位管理</div>
+      <div class="row">
+        <input type="text" id="unitName" placeholder="输入单位名称" style="flex:1;padding:9px 12px;border:1px solid var(--border);border-radius:6px">
+        <button class="btn" onclick="addUnit()">添加</button>
+      </div>
+      <div class="hint" style="margin-top:8px">登记文件时手动输入的新单位会自动加入此列表。删除单位不影响已登记文件（文件保存的是单位文本）。</div>
+    </div>
+    <div class="card">
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>ID</th><th>单位名称</th><th>添加时间</th><th>操作</th></tr></thead>
+          <tbody id="unitTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 归档记录 ============ -->
+  <div class="panel" id="panel-archives">
+    <div class="card">
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>归档单号</th><th>经办人</th><th>状态</th><th>生成时间</th><th>移交完成时间</th><th>操作</th></tr></thead>
+          <tbody id="archiveTable"></tbody>
+        </table>
+      </div>
+      <div class="help-text">
+        在「流转总览」中勾选文件并点击「批量归档」可生成文件移交手续（A4 竖版）。生成后打印手续，随文件线下移交接收部门（保密室/档案室），移交完成后在下方标记「已移交」。
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 审计记录 ============ -->
+  <div class="panel" id="panel-audit">
+    <div class="card">
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>时间</th><th>操作人</th><th>操作</th><th>详情</th><th>IP</th></tr></thead>
+          <tbody id="auditTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/static/js/common.js"></script>
+<script src="/static/js/admin.js"></script>
+</body>
+</html>

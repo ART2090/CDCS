@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文件移交手续 - 密级文件流转系统</title>
+<link rel="stylesheet" href="/static/css/style.css">
+<style>
+  .toolbar {
+    position: sticky; top: 0; z-index: 5;
+    background: rgba(238, 242, 248, .85); backdrop-filter: blur(6px);
+    padding: 14px 0; display: flex; gap: 10px; justify-content: center;
+    border-bottom: 1px solid rgba(255,255,255,.6);
+  }
+  .empty-sheet { text-align: center; padding: 60px; color: var(--muted); }
+
+  /* ============ A4 竖版单据（物理分页 + 页脚页码） ============ */
+  .print-sheet {
+    width: 210mm;              /* A4 宽度 */
+    max-width: 100%;
+    margin: 22px auto;
+    background: #fff;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-md);
+    box-sizing: border-box;
+    font-size: 14px; color: #000; line-height: 1.6;
+  }
+  .page {
+    min-height: 297mm;         /* A4 高度（屏幕预览一块=A4 一页） */
+    padding: 12mm 14mm;
+    box-sizing: border-box;
+    position: relative;
+    border-top: 1px dashed #cfd8e6;   /* 屏幕预览的页间分隔线（打印不输出） */
+  }
+  .page:first-child { border-top: none; }
+  .page-footer {
+    position: absolute; left: 0; right: 0; bottom: 8mm;
+    text-align: center; font-size: 11px; color: #68788c; letter-spacing: 1px;
+  }
+
+  /* 抬头（上下双线） */
+  .sheet-hd {
+    border-top: 3px double #000; border-bottom: 3px double #000;
+    padding: 10px 0 12px; margin-bottom: 18px;
+  }
+  .sheet-hd .doc-no { text-align: right; font-size: 12px; color: #333; margin-bottom: 2px; }
+  .sheet-hd h1 {
+    text-align: center; font-size: 28px; font-weight: 700;
+    letter-spacing: 14px; text-indent: 14px; /* 补偿 letter-spacing 造成的视觉偏移 */
+    margin: 4px 0 4px;
+  }
+  .meta-row { display: flex; justify-content: space-between; align-items: baseline; margin: 2px 0; }
+  .dept-line { margin: 10px 0 12px; font-size: 16px; font-weight: 600; }
+  .dept-line .box { margin-right: 30px; white-space: nowrap; font-weight: 400; }
+  .intro { margin: 10px 0 8px; }
+
+  /* 明细表（A4 竖版列宽） */
+  .detail-table { width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed; }
+  .detail-table th, .detail-table td { border: 1px solid #000; padding: 5px 6px; word-break: break-all; vertical-align: middle; }
+  .detail-table th { background: #f0f0f0; font-weight: 600; text-align: center; }
+  .detail-table td.c { text-align: center; }
+
+  /* 签字区 */
+  .sign-area { display: flex; justify-content: space-around; margin-top: 54px; text-align: center; }
+  .sign-box { width: 150px; }
+  .sign-box .label { font-size: 13px; margin-bottom: 4px; }
+  .sign-box .line { border-bottom: 1px solid #000; height: 30px; }
+  .sign-box .caps { font-size: 12px; color: #666; margin-top: 4px; }
+  .foot-note {
+    margin-top: 38px; padding-top: 8px; border-top: 1px dashed #999;
+    font-size: 12px; color: #666;
+  }
+
+  @media print {
+    .toolbar { display: none !important; }
+    @page { size: A4 portrait; margin: 0; }
+    .print-sheet { width: 210mm; margin: 0; box-shadow: none; border: none; }
+    /* 每个 .page 恰好占满一张 A4 纸 */
+    .page {
+      min-height: 0; height: 297mm; padding: 12mm 14mm 16mm;
+      border-top: none; page-break-after: always;
+    }
+    .page:last-child { page-break-after: auto; }
+    .page-footer { bottom: 5mm; }
+    .detail-table tr, .sheet-hd, .sign-area, .foot-note { page-break-inside: avoid; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="toolbar no-print">
+  <button class="btn" onclick="window.print()">🖨 打印本手续</button>
+  <button class="btn btn-outline" onclick="window.close()">关闭</button>
+</div>
+
+<div class="print-sheet" id="sheet">
+  <div class="empty-sheet">正在加载文件移交手续...</div>
+</div>
+
+<script src="/static/js/common.js"></script>
+<script>
+'use strict';
+const id = new URLSearchParams(location.search).get('id');
+const CLASS_ORDER = { '非密级': 0, '内部': 1, '秘密': 2, '机密': 3, '绝密': 4 };
+
+/* 物理分页参数（A4 竖版） */
+const MM = 96 / 25.4;            /* px per mm */
+const PAGE_H = 297;              /* A4 高度 mm */
+const PAD_V = 12;                /* 页内上下留白 mm */
+const FOOT_RESERVE = 20;         /* 页脚预留 mm */
+const MAX_BODY = (PAGE_H - PAD_V * 2 - FOOT_RESERVE) * MM;  /* 单页正文最大高度 px */
+
+const headHTML = (a, total, cont) => {
+  const top = `
+      <div class="sheet-hd">
+        <div class="doc-no">文件移交单编号：<b>${escapeHtml(a.archive_no)}</b></div>
+        <h1>文件移交手续</h1>
+      </div>`;
+  if (cont) return top;   /* 续页：仅保留抬头 */
+  return top + `
+      <div class="meta-row">
+        <span>手续制作人：<b>${escapeHtml(a.archiver_name || '')}</b></span>
+        <span>生成日期：${escapeHtml(a.created_at)}</span>
+      </div>
+      <div class="dept-line">接收部门：<span class="box">□ 保密室</span><span class="box">□ 档案室</span></div>
+      <p class="intro">本次移交文件共计 <b>${total}</b> 份，明细如下：</p>`;
+};
+
+const theadHTML = () => `
+      <thead>
+        <tr>
+          <th style="width:34px">序号</th>
+          <th style="width:94px">文件编号</th>
+          <th>文件标题</th>
+          <th style="width:54px">密级</th>
+          <th style="width:112px">来文单位</th>
+          <th style="width:86px">收发文日期</th>
+          <th style="width:92px">份数/份号</th>
+          <th style="width:84px">最后状态</th>
+        </tr>
+      </thead>`;
+
+const rowHTML = (ai, i) => `
+      <tr>
+        <td class="c">${i + 1}</td>
+        <td>${escapeHtml(ai.doc_no)}</td>
+        <td>${escapeHtml(ai.title)}</td>
+        <td class="c">${escapeHtml(clsText(ai.classification, ai.class_years))}</td>
+        <td>${escapeHtml(ai.issuing_unit)}</td>
+        <td class="c">${escapeHtml(ai.receive_date)}</td>
+        <td class="c">${escapeHtml(String(ai.copies))}份/第${escapeHtml(String(ai.copy_no))}份</td>
+        <td class="c">${ai.last_transfer && ai.last_transfer.remark ? escapeHtml(ai.last_transfer.remark) : '已归档'}</td>
+      </tr>`;
+
+const signHTML = () => `
+      <div class="sign-area">
+        <div class="sign-box">
+          <div class="label">移交人签名</div><div class="line"></div>
+          <div class="caps">（经办人）</div>
+        </div>
+        <div class="sign-box">
+          <div class="label">接收人签名</div><div class="line"></div>
+          <div class="caps">（保密室 / 档案室）</div>
+        </div>
+        <div class="sign-box">
+          <div class="label">日期（年/月/日）</div><div class="line"></div>
+        </div>
+      </div>
+      <p class="foot-note">
+        本手续为文件移交凭证，一式两份，一份随纸质文件一并交接收部门（保密室/档案室）存档，另一份由移交部门存档。
+      </p>`;
+
+(async () => {
+  const sheet = document.querySelector('#sheet');
+  if (!id) { sheet.innerHTML = '<div class="empty-sheet">缺少移交单ID</div>'; return; }
+
+  let a;
+  try {
+    a = await API.get('/api/admin/archives/' + id);
+  } catch (e) {
+    sheet.innerHTML = '<div class="empty-sheet">加载失败：' + escapeHtml(e.message) + '</div>';
+    return;
+  }
+
+  const items = a.items.slice().sort((x, y) =>
+    (CLASS_ORDER[x.classification] || 0) - (CLASS_ORDER[y.classification] || 0));
+
+  sheet.innerHTML = '';
+  const pages = [];
+
+  function newPage(cont) {
+    const page = document.createElement('div');
+    page.className = 'page';
+    page.innerHTML = `
+      <div class="page-body">
+        ${headHTML(a, items.length, cont)}
+        <table class="detail-table">
+          ${theadHTML()}
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="page-footer"></div>`;
+    sheet.appendChild(page);
+    pages.push(page);
+    return page;
+  }
+
+  let page = newPage(false);
+  let tbody = page.querySelector('tbody');
+  const bodyEl = () => page.querySelector('.page-body');
+
+  /* 逐行填充，超出单页上限则分页（续页保留抬头，表格自带表头） */
+  items.forEach((ai, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = rowHTML(ai, i);
+    tbody.appendChild(tr);
+    if (bodyEl().scrollHeight > MAX_BODY) {
+      tbody.removeChild(tr);
+      page = newPage(true);
+      tbody = page.querySelector('tbody');
+      tbody.appendChild(tr);
+    }
+  });
+
+  /* 签字区放在最后一页；放不下则单独成页 */
+  const signEl = document.createElement('div');
+  signEl.innerHTML = signHTML();
+  bodyEl().appendChild(signEl);
+  if (bodyEl().scrollHeight > MAX_BODY) {
+    signEl.remove();
+    page = newPage(true);
+    page.querySelector('.page-body').appendChild(signEl);
+  }
+
+  /* 页脚页码：第 X 页 / 共 Y 页 */
+  const total = pages.length;
+  pages.forEach((p, i) => {
+    p.querySelector('.page-footer').textContent = '第 ' + (i + 1) + ' 页 / 共 ' + total + ' 页';
+  });
+})();
+</script>
+</body>
+</html>

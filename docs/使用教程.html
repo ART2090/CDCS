@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>密级文件流转系统 — 使用教程</title>
+<style>
+:root{
+  --bg:#0f2440; --panel:#ffffff; --line:#d3deec; --ink:#1e293b; --muted:#5b6b81;
+  --accent:#123a6d; --accent2:#1d4e89; --soft:#eef3fa; --warn:#b45309; --ok:#166534;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;line-height:1.75}
+.wrap{max-width:960px;margin:0 auto;padding:28px 16px 64px}
+.panel{background:var(--panel);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.35);padding:34px 44px 44px;border-top:5px solid var(--accent2)}
+h1{color:var(--accent);font-size:26px;margin:0 0 4px;border-bottom:2px solid var(--line);padding-bottom:12px}
+.docmeta{color:var(--muted);font-size:13px;margin:0 0 18px}
+h2{color:var(--accent);font-size:19px;margin:30px 0 10px;padding-left:10px;border-left:4px solid var(--accent2)}
+h3{color:var(--accent2);font-size:16px;margin:22px 0 8px}
+p{margin:8px 0}
+ul,ol{margin:6px 0 10px;padding-left:26px}
+li{margin:3px 0}
+code{background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:Consolas,Menlo,monospace;font-size:13px;color:#0b3d6f}
+pre{background:#0e1b2e;color:#e8eef7;border-radius:8px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+pre code{background:transparent;border:none;padding:0;color:inherit;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft);color:var(--accent);font-weight:700}
+tr:nth-child(2n) td{background:#fafcff}
+blockquote{margin:10px 0;padding:8px 14px;background:var(--soft);border-left:4px solid var(--warn);color:#4b5563;border-radius:0 6px 6px 0}
+blockquote p{margin:4px 0}
+hr{border:none;border-top:1px solid var(--line);margin:24px 0}
+a{color:var(--accent2)}
+.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:26px}
+@media print{body{background:#fff}.wrap{padding:0}.panel{box-shadow:none;border:none;padding:10mm 6mm}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="panel">
+<h1>密级文件流转系统 — 使用教程</h1>
+<ul>
+<li>文档版本：v1.0</li>
+<li>适用对象：普通用户（经办人）、系统管理员</li>
+<li>入口地址：浏览器访问 <code>http://服务器IP:8080</code>（端口以实际部署为准）</li>
+</ul>
+<hr>
+<h2>0. 快速上手</h2>
+<table>
+<tr><th>角色</th><th>登录方式</th><th>功能范围</th></tr>
+<tr><td>普通用户</td><td>打开地址 → 注册/登录（账号=本机IP）</td><td>登记、待办、我的文件、转移、经手历史</td></tr>
+<tr><td>管理员</td><td>同左；首个注册者自动成为管理员</td><td>普通用户全部功能 + 管理后台（流转总览、归档、白名单、用户、审计等）</td></tr>
+</table>
+<p><strong>登录/注册要点：</strong></p>
+<ul>
+<li><strong>账号 = 本机 IP</strong>：系统自动检测访问者 IP 作为账号（页面只读显示），无需填用户名；</li>
+<li>注册只需填 <strong>真实姓名 + 密码</strong>；登录只需填 <strong>密码</strong>；</li>
+<li>「第一个注册的账号自动成为管理员」，建议重启部署后第一时间注册管理员并保管好密码；</li>
+<li>若开启了严格模式，需请管理员把本机 IP 加入白名单后才能注册/登录。</li>
+</ul>
+<hr>
+<h2>1. 普通用户操作</h2>
+<h3>1.1 登记文件（收文入库）</h3>
+<p>操作路径：<strong>文件登记</strong> 标签 → 填写表单 → 保存</p>
+<p>必填/常用字段：</p>
+<table>
+<tr><th>字段</th><th>说明</th></tr>
+<tr><td>收文日期</td><td>收到纸质文件的日期</td></tr>
+<tr><td>发文年份</td><td>文件落款年份</td></tr>
+<tr><td>来文单位</td><td>下拉选择（后台维护的单位库）或手动输入（自动加入单位库）</td></tr>
+<tr><td>发文序号</td><td>文号序号（如 8812）</td></tr>
+<tr><td>份数</td><td>收到的份数；<strong>&gt;1 时自动拆分多份独立记录</strong>，可分别转交不同人员</td></tr>
+<tr><td>标题</td><td>文件标题</td></tr>
+<tr><td>密级</td><td>非密级 / 内部 / 秘密 / 机密 / 绝密</td></tr>
+<tr><td>密级年份</td><td><strong>0–10 年，0=不限</strong>；选 N 年时密级标签显示「秘密N年」</td></tr>
+</table>
+<p>预期结果：登记成功计入你本人的「我的文件」，经手历史记为「登记入库」。</p>
+<h3>1.2 待办清单（接收 / 拒收）</h3>
+<p>操作路径：<strong>待办清单</strong> 标签</p>
+<ul>
+<li>他人转给你的文件在此显示；</li>
+<li><strong>接收</strong>：文件进入你的「我的文件」，视为签收；</li>
+<li><strong>拒收并转交</strong>：必须填写拒收原因，原因记录在流转时间线上并随文件流转展示；</li>
+<li>支持多选批量接收 / 批量拒收。</li>
+</ul>
+<h3>1.3 我的文件（查看 / 转移）</h3>
+<p>操作路径：<strong>我的文件</strong> 标签</p>
+<ul>
+<li>点击文件查看<strong>详情</strong>（登记全部字段）+ <strong>流转时间线</strong>（谁、何时、做了什么、备注）；</li>
+<li><strong>转移</strong>：把文件转给其他人（对方在「待办」中接收）；</li>
+<li>支持多选批量转移；搜索框支持按标题 / 文件编号 / 来文单位模糊搜索；</li>
+</ul>
+<h3>1.4 经手历史</h3>
+<p>操作路径：<strong>经手历史</strong> 标签</p>
+<ul>
+<li>记录你<strong>实际经手过</strong>的全部文件（登记/接收/转出/拒收/归档时持有等）；</li>
+<li>每次经手动作 + 完整流转时间线；按最近经手时间倒序；支持搜索。</li>
+</ul>
+<h3>1.5 年底归还提醒（11 月起）</h3>
+<ul>
+<li>持有超过 1 个月（30 天计 1 月）：🟡 黄灯「请归还管理员」；</li>
+<li>到 11 月后仍未归还：🔴 红灯「请立即转回管理员统一归档」；</li>
+<li>顶部横幅提供「<strong>一键转回管理员</strong>」（仅转回亮灯文件）；</li>
+<li>转回 / 归档后灯自动熄灭。</li>
+</ul>
+<hr>
+<h2>2. 管理员操作</h2>
+<h3>2.0 进入后台</h3>
+<p>访问 <code>http://服务器IP:8080/static/admin.html</code>（登录后）。管理端含：文件登记、待办、我的文件、经手历史、<strong>流转总览、归档记录、他人文件、用户管理、IP白名单、IP段管理、来文单位、审计日志</strong>。</p>
+<h3>2.1 用户管理</h3>
+<p>操作路径：<strong>用户管理</strong> 标签</p>
+<ul>
+<li>查看全部账号（账号=IP、真实姓名、角色、注册时间）；</li>
+<li>修改用户真实姓名；</li>
+<li><strong>设为接班人</strong>：把某普通用户设为管理员（转交管理员权限），转交后你自己降为普通用户；</li>
+<li>提示：同事注册账号后，可在此把某个普通用户设为接班人。</li>
+</ul>
+<h3>2.2 IP 白名单（严格模式）</h3>
+<p>操作路径：<strong>IP白名单</strong> 标签</p>
+<ul>
+<li>列表维护：添加 IP → 绑定账号 → 填写备注；</li>
+<li><strong>开启严格模式</strong>：除管理员外只有白名单内 IP 可访问系统；</li>
+<li>登录时校验：请求 IP 必须在白名单<strong>且绑定的账号与当前 IP 账号一致</strong>；</li>
+<li>注册时：请求 IP 必须在白名单，未注册则注册后自动绑定；</li>
+<li><strong>本机回环 127.0.0.1 / ::1 始终放行</strong>，不会把自己锁在外面（误锁可通过服务器本机数据库命令关闭，见技术文档 7.2）；</li>
+<li>⚠️ 建议管理员 IP 也加入白名单（便于审计）；局域网改 DHCP 后需手动加新 IP 并绑定原账号。</li>
+</ul>
+<h3>2.3 IP 段管理（登录/注册页门控）</h3>
+<p>操作路径：<strong>IP段管理</strong> 标签</p>
+<ul>
+<li>控制哪些网段能打开登录 / 注册页（其他网段访问直接 403）；</li>
+<li>默认：127.0.0.1；</li>
+<li>增删<strong>立即生效，无需重启</strong>。</li>
+</ul>
+<h3>2.4 来文单位</h3>
+<p>操作路径：<strong>来文单位</strong> 标签</p>
+<ul>
+<li>维护常用来文单位列表（登记时下拉可选；手动输入的新单位会自动加入）。</li>
+</ul>
+<h3>2.5 流转总览（全局视图 + 批量操作）</h3>
+<p>操作路径：<strong>流转总览</strong> 标签</p>
+<ul>
+<li>查看<strong>所有文件</strong>的当前持有人与完整流转历史；</li>
+<li>支持按标题/编号/来文单位搜索；</li>
+<li>多选 <strong>批量转移</strong>、<strong>批量归档</strong>；</li>
+<li>亮灯：持有人（普通用户）持有超 1 个月 🟡 黄灯「请归还」；管理员自身持有且到 11 月 🔴 红灯「待整理归档」；顶部黄色提醒横幅。</li>
+</ul>
+<h3>2.6 归档记录（线下闭环）</h3>
+<p>操作路径：<strong>归档记录</strong> 标签</p>
+<p>流程（与线下完全对应）：</p>
+<ol>
+<li>「流转总览」勾选文件 → 「批量归档」→ 生成《文件移交手续》；</li>
+<li>系统打开可打印移交手续（A4 竖版）：移交单编号、经办人、接收部门（□保密室 □档案室）、文件明细（序号/编号/标题/密级/来文单位/收发文日期/份数/份号/最后状态）、移交人/接收人签名栏；多页自动「第 X 页 / 共 Y 页」+ 表头重复；</li>
+<li>打印手续 → 携带纸质文件到接收部门 → 双方签字；</li>
+<li>回到「归档记录」→ <strong>标记已移交</strong> 完成闭环。</li>
+</ol>
+<p>归档记录三种状态：</p>
+<table>
+<tr><th>状态</th><th>说明</th><th>可操作</th></tr>
+<tr><td>待移交</td><td>已生成移交单，未线下签字</td><td>打印移交手续 / <strong>撤销归档</strong></td></tr>
+<tr><td>已移交</td><td>已标记完成（闭环）</td><td>仅打印（撤销无效）</td></tr>
+<tr><td>已撤销</td><td>文档已回退到归档前持有人</td><td>保留打印入口</td></tr>
+</table>
+<p><strong>撤销归档</strong>：仅「待移交」可撤销；撤销后文件回退到归档前状态（持有人与其待办/我的文件恢复），审计留痕。</p>
+<h3>2.7 他人文件（管理员专属）</h3>
+<p>操作路径：<strong>他人文件</strong> 标签</p>
+<ul>
+<li>顶部下拉<strong>选择用户</strong> → 显示该用户持有的文件列表（含搜索框，模糊搜索标题/编号/单位）；</li>
+<li>点击文件查看<strong>详情 + 完整流转时间线</strong>；</li>
+<li>用于管理者查看某位同事当前持有哪些文件、流转到哪一步。</li>
+</ul>
+<h3>2.8 审计日志</h3>
+<p>操作路径：<strong>审计日志</strong> 标签</p>
+<ul>
+<li>记录全部管理操作：登记、白名单增删改/模式切换、IP 段增删、用户改名、转交管理员、单位增删改、归档/标记已移交/撤销归档；</li>
+<li>查看操作人、动作、对象、IP、时间。</li>
+</ul>
+<h3>2.9 文件登记/待办/我的文件/经手历史（管理员视角）</h3>
+<p>与普通用户一致（见第 1 节），差异点：</p>
+<ul>
+<li>「我的文件」：管理员自身持有不亮黄灯，11 月后亮红灯「待整理归档」，横幅引导「去流转总览归档」；</li>
+<li>「待办清单」：其他用户转给管理员的文件在此，可接收或拒收并转交（需原因）。</li>
+</ul>
+<hr>
+<h2>3. 打印功能</h2>
+<table>
+<tr><th>文件</th><th>从哪里打开</th><th>说明</th></tr>
+<tr><td>《文件移交手续》</td><td>归档记录 → 移交单 → 打印</td><td>A4 竖版，明细+签名栏+页码</td></tr>
+</table>
+<p>打印建议：浏览器打印设置选 A4、边距「默认」、勾选背景图形（如需底色）。</p>
+<hr>
+<h2>4. 常见问题</h2>
+<table>
+<tr><th>问题</th><th>处理</th></tr>
+<tr><td>打开地址 403</td><td>来源 IP 不在允许网段（管理员加段）</td></tr>
+<tr><td>严格模式下无法登录</td><td>请管理员把 IP 加入白名单并绑定账号</td></tr>
+<tr><td>收不到别人的转移</td><td>在「待办清单」查看；转移人在「我的文件」里操作</td></tr>
+<tr><td>拒收按钮要求填原因</td><td>原因必填，会写入时间线随文件展示</td></tr>
+<tr><td>红灯一直亮</td><td>11 月起未归还/归档，转回管理员或归档后熄灭</td></tr>
+<tr><td>撤销归档后文件去哪了</td><td>回退到归档前持有人的「我的文件/待办」</td></tr>
+</table>
+<hr>
+<h2>5. 安全使用建议</h2>
+<ol>
+<li>牢记：<strong>账号=IP</strong>，同事换 IP 需管理员更新白名单绑定；</li>
+<li>管理员定期查看审计日志，复核白名单/归档操作；</li>
+<li>敏感操作（批量归档、转交管理员、开严格模式）前先确认；</li>
+<li>定期备份 <code>data/system.db</code>（见技术文档 7.1）。</li>
+</ol>
+<div class="foot">密级文件流转系统 · 使用教程</div>
+</div>
+</div>
+</body>
+</html>
