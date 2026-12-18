@@ -181,8 +181,12 @@ function timelineHTML(history) {
   return html + '</ul>';
 }
 
-function logout() {
-  API.post('/api/auth/logout').catch(() => {});
+async function logout() {
+  try {
+    await API.post('/api/auth/logout');
+  } catch (e) {
+    // 即使请求失败也继续跳转到登录页
+  }
   location.href = '/static/login.html';
 }
 
